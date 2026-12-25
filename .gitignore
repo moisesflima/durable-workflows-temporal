@@ -1,0 +1,74 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+*.log
+logs/
+
+# Test Reports
+target/surefire-reports/
+target/failsafe-reports/
+target/site/jacoco/
+
+# Coverage
+*.ec
+*.exec
+coverage/
+
+# Dependency Check
+dependency-check-report.html
+target/dependency-check-report.html
+
+# SpotBugs
+target/spotbugsXml.xml
+
+# Checkstyle
+target/checkstyle-result.xml
+target/checkstyle-cachefile
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+
+# Backup files
+*~
+*.bak
+*.backup
+
+# Maven Wrapper JAR (generated)
+.mvn/wrapper/maven-wrapper.jar
+
+# Local development
+.idea/
+*.iml

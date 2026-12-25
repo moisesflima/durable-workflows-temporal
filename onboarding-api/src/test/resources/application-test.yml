@@ -1,0 +1,53 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: onboarding-api-test
+  datasource:
+    url: jdbc:tc:postgresql:16:///onboarding_db
+    username: test
+    password: test
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  sql:
+    init:
+      mode: never
+
+# Temporal Configuration for testing
+temporal:
+  service:
+    target: localhost:7233
+    namespace: default
+  worker:
+    task-queue: onboarding-task-queue-test
+    activities:
+      thread-pool-size: 10
+    workflows:
+      thread-pool-size: 20
+      cache-size: 1000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.example.onboarding: DEBUG
+    io.temporal: DEBUG
+    org.testcontainers: INFO

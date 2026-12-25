@@ -1,0 +1,130 @@
+version: '3.8'
+
+services:
+  # PostgreSQL for domain entities and audit trail
+  postgres:
+    image: postgres:16-alpine
+    container_name: onboarding-postgres
+    environment:
+      POSTGRES_DB: onboarding_db
+      POSTGRES_USER: onboarding_user
+      POSTGRES_PASSWORD: onboarding_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - onboarding_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onboarding_user -d onboarding_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Temporal Server (Development)
+  temporal:
+    image: temporalio/auto-setup:1.23.0
+    container_name: onboarding-temporal
+    environment:
+      - DB=postgres
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=temporal-postgres
+      - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development.yaml
+    ports:
+      - "7233:7233"   # gRPC
+      - "8233:8233"   # Metrics
+    depends_on:
+      temporal-postgres:
+        condition: service_healthy
+    volumes:
+      - ./temporal-config:/etc/temporal/config/dynamicconfig
+
+  # PostgreSQL for Temporal persistence
+  temporal-postgres:
+    image: postgres:16-alpine
+    container_name: temporal-postgres
+    environment:
+      POSTGRES_DB: temporal
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+    ports:
+      - "5433:5432"
+    volumes:
+      - temporal_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U temporal -d temporal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Temporal Web UI
+  temporal-ui:
+    image: temporalio/ui:2.28.0
+    container_name: temporal-ui
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    ports:
+      - "8088:8080"
+    depends_on:
+      - temporal
+
+  # Onboarding API
+  onboarding-api:
+    build:
+      context: ./onboarding-api
+      dockerfile: Dockerfile
+    container_name: onboarding-api
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/onboarding_db
+      SPRING_DATASOURCE_USERNAME: onboarding_user
+      SPRING_DATASOURCE_PASSWORD: onboarding_pass
+      TEMPORAL_SERVICE_TARGET: temporal:7233
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Onboarding Worker
+  onboarding-worker:
+    build:
+      context: ./onboarding-worker
+      dockerfile: Dockerfile
+    container_name: onboarding-worker
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/onboarding_db
+      SPRING_DATASOURCE_USERNAME: onboarding_user
+      SPRING_DATASOURCE_PASSWORD: onboarding_pass
+      TEMPORAL_SERVICE_TARGET: temporal:7233
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+      onboarding-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  onboarding_postgres_data:
+  temporal_postgres_data:
+
+networks:
+  default:
+    name: onboarding-temporal-network

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suppressions PUBLIC "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+    <suppress files=".*/generated/.*" checks=".*"/>
+    
+    <suppress files=".*/test/.*" checks="MagicNumber,MethodLength,ParameterNumber,JavadocMethod,JavadocVariable,JavadocType"/>
+    
+    <suppress files=".*/api/.*\.java" checks="JavadocMethod,JavadocVariable,FinalClass,HideUtilityClassConstructor"/>
+    
+    <suppress files=".*/config/.*\.java" checks="JavadocType,JavadocMethod,FinalClass"/>
+    
+    <suppress files=".*/domain/.*\.java" checks="JavadocType,JavadocMethod,JavadocVariable,FinalClass,HideUtilityClassConstructor,VisibilityModifier"/>
+    
+    <suppress files=".*/repository/.*\.java" checks="JavadocType,JavadocMethod,FinalClass,HideUtilityClassConstructor"/>
+    
+    <suppress files=".*/activity/.*\.java" checks="JavadocType,JavadocMethod,JavadocVariable,FinalClass,HideUtilityClassConstructor"/>
+    
+    <suppress files=".*/workflow/.*\.java" checks="JavadocType,JavadocMethod,JavadocVariable,FinalClass,HideUtilityClassConstructor"/>
+    
+    <suppress files=".*/Controller\.java" checks="JavadocMethod,MethodLength,ParameterNumber"/>
+    
+    <suppress files=".*Application\.java" checks="JavadocType,JavadocMethod,FinalClass,HideUtilityClassConstructor"/>
+    
+    <suppress files=".*/worker/.*\.java" checks="JavadocType,JavadocMethod,JavadocVariable,FinalClass,HideUtilityClassConstructor"/>
+    
+    <suppress files="module-info\.java" checks=".*"/>
+    
+    <suppress files=".*" checks="LineLength" lines=".*http://.*|.*https://.*|.*jdbc:.*"/>
+    
+    <suppress files=".*/db/migration/.*" checks=".*"/>
+    
+    <suppress files=".*/impl/.*\.java" checks="JavadocMethod"/>
+</suppressions>
